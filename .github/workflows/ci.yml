@@ -27,3 +27,9 @@ jobs:
         run: |
           limen run gen/gen.lmn --no-sandbox --grant net=raw.githubusercontent.com --grant fs=. -- v1.36.0
           git diff --exit-code k8s.lmn
+      - name: Limen's copy is a tagged k8s.lmn
+        run: |
+          git fetch -q --tags --unshallow
+          curl -fsSL https://raw.githubusercontent.com/AlfonsoCampodonico/limen-lang/main/packages/k8s/k8s.lmn -o "$RUNNER_TEMP/copy.lmn"
+          tag=$(git describe --tags --abbrev=0)
+          git show "$tag:k8s.lmn" | diff - "$RUNNER_TEMP/copy.lmn"
