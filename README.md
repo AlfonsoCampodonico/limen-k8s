@@ -1,0 +1,46 @@
+# limen-k8s
+
+Kubernetes v1.36 types for [Limen](https://book.limen-lang.org): core/v1,
+apps/v1, batch/v1, networking.k8s.io/v1, rbac.authorization.k8s.io/v1 and
+apiextensions.k8s.io/v1. The package takes no capabilities.
+
+It needs Limen 0.8.10 or later. In `limen.toml`:
+
+```toml
+[dependencies]
+k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.1.0" }
+```
+
+Each type has a constructor, which takes its required fields in order and
+the others by name, and each kind has `path()`, where its object is in the
+API. They meet the standard library's `kube` client through `json`:
+
+```rust
+use json
+use k8s
+use kube
+
+fn settings(mut k: kube.Client) -> Result[Int, IoError] {
+    let mut data = map()
+    data["color"] = "blue"
+    let c = k8s.config_map(metadata: Some(k8s.object_meta(name: Some("settings"))), data: Some(data))
+    let (code, _) = k.apply(c.path(), "me", json.to_value(c))?
+    Ok(code)
+}
+```
+
+A field left out is `None` and is not sent, so server-side apply does not
+claim it.
+
+## Generating
+
+`k8s.lmn` is generated from the Kubernetes OpenAPI v3 description. Do not
+edit it; change `gen/gen.lmn` and run it:
+
+```sh
+limen run gen/gen.lmn --grant net=raw.githubusercontent.com --grant fs=. -- v1.36.0
+```
+
+## License
+
+MIT or Apache-2.0, at your option.
