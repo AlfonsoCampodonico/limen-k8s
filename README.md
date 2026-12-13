@@ -3,14 +3,15 @@
 Kubernetes v1.36 types for [Limen](https://book.limen-lang.org): core/v1,
 apps/v1, batch/v1, networking.k8s.io/v1, rbac.authorization.k8s.io/v1,
 apiextensions.k8s.io/v1, policy/v1, autoscaling/v2, certificates.k8s.io/v1,
-coordination.k8s.io/v1, node.k8s.io/v1 and scheduling.k8s.io/v1. The package
-takes no capabilities.
+coordination.k8s.io/v1, node.k8s.io/v1, scheduling.k8s.io/v1,
+discovery.k8s.io/v1, admissionregistration.k8s.io/v1 and storage.k8s.io/v1.
+The package takes no capabilities.
 
 It needs Limen 0.8.10 or later. In `limen.toml`:
 
 ```toml
 [dependencies]
-k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.2.0" }
+k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.3.0" }
 ```
 
 Each type has a constructor, which takes its required fields in order and
@@ -34,6 +35,11 @@ fn settings(mut k: kube.Client) -> Result[Int, IoError] {
 A field left out is `None` and is not sent, so server-side apply does not
 claim it. `yaml.encode` of an object is the manifest a person would write,
 without the fields left out.
+
+Four types share a name with another group's and have their own group in
+front: `DiscoveryEndpointPort`, `AdmissionServiceReference`,
+`AdmissionWebhookClientConfig` and `StorageTokenRequest`. The plain names are
+core's, apiextensions' and authentication's.
 
 ## Generating
 
