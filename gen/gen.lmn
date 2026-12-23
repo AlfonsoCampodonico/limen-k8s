@@ -419,7 +419,7 @@ fn write_struct(mut out: List[Str], name: Str, s: Schema, fields: List[Field], k
             out.push("    // {f.doc}")
         }
         let key = if f.name == f.key { "" } else { " @key(\"{f.key}\")" }
-        out.push("    {f.name}: {field_type(f)}{key},")
+        out.push("    pub {f.name}: {field_type(f)}{key},")
     }
     out.push("\}")
     out.push("")
@@ -626,6 +626,8 @@ fn written(names: List[Str]) -> Result[Str, Str] {
 test "types that share a name are both written" {
     let text = written(["io.k8s.api.core.v1.EndpointPort", "io.k8s.api.discovery.v1.EndpointPort"]) ?? ""
     assert(text.contains("pub struct EndpointPort \{"))
+    // Limen lets no other module use a field without `pub`
+    assert(text.contains("    pub name: "))
     assert(text.contains("pub struct DiscoveryEndpointPort \{"))
     assert(text.contains("pub fn discovery_endpoint_port("))
 }

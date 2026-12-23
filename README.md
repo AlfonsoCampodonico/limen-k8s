@@ -7,11 +7,11 @@ coordination.k8s.io/v1, node.k8s.io/v1, scheduling.k8s.io/v1,
 discovery.k8s.io/v1, admissionregistration.k8s.io/v1 and storage.k8s.io/v1.
 The package takes no capabilities.
 
-It needs Limen 0.8.10 or later. In `limen.toml`:
+It needs Limen 0.9.3 or later. In `limen.toml`:
 
 ```toml
 [dependencies]
-k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.3.0" }
+k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.4.0" }
 ```
 
 Each type has a constructor, which takes its required fields in order and
