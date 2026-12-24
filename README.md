@@ -7,30 +7,31 @@ coordination.k8s.io/v1, node.k8s.io/v1, scheduling.k8s.io/v1,
 discovery.k8s.io/v1, admissionregistration.k8s.io/v1 and storage.k8s.io/v1.
 The package takes no capabilities.
 
-It needs Limen 0.9.3 or later. In `limen.toml`:
+It needs Limen 0.9.18 or later. In `limen.toml`:
 
 ```toml
 [dependencies]
-k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.4.0" }
+k8s = { git = "https://github.com/AlfonsoCampodonico/limen-k8s.git", tag = "v0.5.0" }
 ```
 
 Each type has a constructor, which takes its required fields in order and
-the others by name, and each kind has `path()`, where its object is in the
-API. They meet the standard library's `kube` client through `json`:
+the others by name, and each kind has a function named by its plural, which
+is what the typed calls of the standard library's `kube` take:
 
 ```rust
-use json
 use k8s
 use kube
 
-fn settings(mut k: kube.Client) -> Result[Int, IoError] {
+fn settings(mut k: kube.Client) -> Result[k8s.ConfigMap, kube.Error] {
     let mut data = map()
     data["color"] = "blue"
     let c = k8s.config_map(metadata: Some(k8s.object_meta(name: Some("settings"))), data: Some(data))
-    let (code, _) = k.apply(c.path(), "me", json.to_value(c))?
-    Ok(code)
+    k.put(k8s.configmaps("shop"), "me", c)
 }
 ```
+
+`endpoints_` has a `_`, since `endpoints` is its constructor. A kind also has
+`path()`, for the calls that take a path.
 
 A field left out is `None` and is not sent, so server-side apply does not
 claim it. `yaml.encode` of an object is the manifest a person would write,
