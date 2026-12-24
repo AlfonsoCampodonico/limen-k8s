@@ -13,7 +13,7 @@
 // github.com/kubernetes/kubernetes, takes their schemas (a schema
 // in both files once, its group-version-kinds joined), and writes one
 // struct per schema that has properties, with a constructor, and for each
-// kind its `path()`. A property that is not required is an `Option`. The
+// kind its `path()` and its collection for `kube`. A property that is not required is an `Option`. The
 // output depends only on the files, so running it again at the same tag
 // gives the same k8s.lmn. It stops, saying where, on anything it has no
 // rule for: two types of one name, a property whose Limen name another
@@ -461,6 +461,16 @@ fn write_struct(mut out: List[Str], name: Str, s: Schema, fields: List[Field], k
             out.push("    \"{path}\"")
             out.push("\}")
             out.push("")
+            let parts = k.path.split("/")
+            let plural = parts[parts.len() - 2]
+            // Endpoints' plural is its constructor too
+            let all = if plural == ctor { plural + "_" } else { plural }
+            let in_one = k.path.contains("\{namespace\}")
+            out.push("// The {k.kind} objects{if in_one { " of a namespace, or of all of them" } else { "" }}, for `kube`'s typed calls.")
+            out.push("pub fn {all}({if in_one { "namespace: Str = \"\"" } else { "" }}) -> kube.Collection[{name}] \{")
+            out.push("    kube.collection(\"{k.api_version}\", \"{k.kind}\", \"{plural}\", {in_one}, {if in_one { "namespace" } else { "\"\"" }}, |v| json.from_value(v), |x| json.to_value(x))")
+            out.push("\}")
+            out.push("")
         },
         _ => (),
     }
@@ -486,9 +496,13 @@ fn generate(api: Api, tag: Str) -> Result[Str, Str] {
         "//   let c = k8s.config_map(metadata: Some(k8s.object_meta(name: Some(\"web\"))), data: Some(pages))",
         "//",
         "// json.encode leaves out fields that are None. A kind's path() is where",
-        "// its object is in the API: k.apply(c.path(), \"me\", json.to_value(c)).",
-        "// json.from_value reads what the server returns back into the type.",
+        "// its object is in the API, and a function named by its plural is what",
+        "// the typed calls of `kube` take:",
+        "//",
+        "//   let before = k.read(k8s.configmaps(\"shop\"), \"web\")?",
+        "//   k.put(k8s.configmaps(\"shop\"), \"me\", c)?",
         "use json",
+        "use kube",
         "",
         "// An int-or-string field (a Service's targetPort, a rollout's maxSurge):",
         "// a port number, or a name or percentage. In JSON and YAML it is the",

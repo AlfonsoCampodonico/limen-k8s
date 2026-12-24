@@ -24,6 +24,13 @@ test "paths" {
     assert_eq(k8s.service().path(), "/api/v1/namespaces/default/services/")
 }
 
+test "collections" {
+    assert_eq(k8s.deployments("prod").path(), "/apis/apps/v1/namespaces/prod/deployments")
+    assert_eq(k8s.pods().labelled("app=web").path(), "/api/v1/pods?labelSelector=app%3Dweb")
+    assert_eq(k8s.namespaces().path(), "/api/v1/namespaces")
+    assert_eq(k8s.endpoints_("prod").path(), "/api/v1/namespaces/prod/endpoints")
+}
+
 test "an int-or-string field" {
     let p = k8s.service_port(80, target_port: Some(k8s.port(8080)))
     assert_eq(json.encode(p), "\{\"port\":80,\"targetPort\":8080\}")
